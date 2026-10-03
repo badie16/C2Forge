@@ -1,0 +1,28 @@
+version: "3.8"
+services:
+  server:
+    build: .
+    ports:
+      - "8443:8443"
+    volumes:
+      - ./config.yaml:/root/config.yaml
+      - ./certs:/certs
+    command: ["./c2forge-server", "-config", "/root/config.yaml"]
+    networks:
+      - c2forge
+
+  agent:
+    build: .
+    depends_on:
+      - server
+    volumes:
+      - ./agent.yaml:/root/config.yaml
+    command: ["./c2forge-agent", "-config", "/root/config.yaml"]
+    networks:
+      - c2forge
+    deploy:
+      replicas: 2
+
+networks:
+  c2forge:
+    driver: bridge
