@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build bench + 20 taches health_check sur le 1er agent online
+# Build bench + 20 health_check tasks on the 1st online agent
 set -e
 cd /mnt/d/SecPro/C2Forge
 /usr/local/go/bin/go build -o /tmp/c2bench ./cmd/bench && echo BENCH_BUILD_OK
