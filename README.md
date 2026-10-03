@@ -5,18 +5,29 @@
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Protocol](https://img.shields.io/badge/Protocol-v1%20JSON%2FProtobuf-blue)](doc/protocol.md)
 
-C2 agent/controller framework in Go — modular, multi-transport, secure.
-Built as an engineering showcase: versioned protocol, swappable transports,
-concurrency, metrics and benchmarks.
+C2 agent/controller framework written in Go with a modular architecture, multiple transport options, secure communication, concurrency support, metrics and benchmarking.
 
-## Quickstart
+## Quick Start
+
+Generate the certificates and start the controller and agent:
 
 ```bash
 bash scripts/generate-certs.sh
-go run ./cmd/server -config config.yaml   # terminal 1
-go run ./cmd/agent -config agent.yaml     # terminal 2
-# Dashboard: https://localhost:8443/api/v1/dashboard
+
+# Terminal 1
+go run ./cmd/server -config config.yaml
+
+# Terminal 2
+go run ./cmd/agent -config agent.yaml
 ```
+
+Dashboard:
+
+```text
+https://localhost:8443/api/v1/dashboard
+```
+
+Create a task through the REST API:
 
 ```bash
 curl -k -X POST https://localhost:8443/api/v1/tasks \
@@ -26,57 +37,115 @@ curl -k -X POST https://localhost:8443/api/v1/tasks \
 
 ## Features
 
-**Agent**: registration (unique ID), heartbeat, system info
-(hostname/OS/arch/uptime/version), whitelist execution
-(`get_system_info`, `get_process_list`, `get_network_info`, `ping`, `health_check`),
-structured results, reconnect with exponential backoff, `slog` logs.
+### Agent
 
-**Controller**: concurrent agent registry (online/offline, IP, OS, version,
-last-seen), task queue, result storage, **REST API**, web dashboard,
-**per-IP rate limiting (429)**, **Prometheus metrics** (`/metrics`).
+- Unique agent registration
+- Heartbeat mechanism
+- System information collection:
+  - Hostname
+  - OS and architecture
+  - Uptime
+  - Agent version
+- Whitelisted commands:
+  - `get_system_info`
+  - `get_process_list`
+  - `get_network_info`
+  - `ping`
+  - `health_check`
+- Structured task results
+- Automatic reconnection with exponential backoff
+- Structured logging with `slog`
 
-**Communication**: **versioned (v1)** envelope, **JSON or Protobuf**
-(auto-detected, mixed agents OK), Bearer auth, TLS 1.2+, unique ID per
-task, **ACKs** on heartbeat/result, reaper for lost agents.
+### Controller
+
+- Concurrent agent registry
+- Online/offline agent tracking
+- IP, OS, version and last-seen information
+- Task queue and result storage
+- REST API
+- Web dashboard
+- Per-IP rate limiting with HTTP `429`
+- Prometheus metrics through `/metrics`
+
+### Communication
+
+- Versioned v1 protocol
+- JSON and Protobuf support
+- Automatic message format detection
+- Mixed JSON/Protobuf agents
+- Bearer token authentication
+- TLS 1.2+
+- Unique task IDs
+- Heartbeat and result acknowledgements
+- Automatic cleanup of disconnected agents
 
 ## Architecture
 
-```
-                +----------------------+
-                |      Controller      |
-                |----------------------|
-                | REST API             |
-                | Agent Manager        |
-                | Task Queue           |
-                | Result Storage       |
-                +----------+-----------+
-                           |
-                    TLS / HTTP / WS
-                    JSON or Protobuf
-                           |
-              +------------+------------+
-              |                         |
-        +-----v------+            +-----v------+
-        |  Agent 1   |            |  Agent 2   |
-        +------------+            +------------+
+```text
+               +----------------------+
+               |      Controller      |
+               |----------------------|
+               | REST API             |
+               | Agent Manager        |
+               | Task Queue           |
+               | Result Storage       |
+               +----------+-----------+
+                          |
+                   TLS / HTTP / WS
+                   JSON / Protobuf
+                          |
+             +------------+------------+
+             |                         |
+       +-----v------+            +-----v------+
+       |  Agent 1   |            |  Agent 2   |
+       +------------+            +------------+
 ```
 
 ## Benchmarks
 
-`go run ./cmd/bench -agent <id> -n 20 -c 4` — local reference:
-**~69 tasks/s**, dispatch latency p50 51 ms / p99 92 ms, 20/20 E2E < 1 s.
+Run the benchmark tool:
+
+```bash
+go run ./cmd/bench -agent <id> -n 20 -c 4
+```
+
+Local reference results:
+
+| Metric | Result |
+| --- | ---: |
+| Throughput | ~69 tasks/s |
+| Dispatch latency p50 | 51 ms |
+| Dispatch latency p99 | 92 ms |
+| E2E under 1 second | 20/20 |
+
+Results depend on the machine, network and configuration used during testing.
 
 ## Documentation
 
-- [Architecture](doc/architecture.md) · [Protocol](doc/protocol.md) ·
-  [REST API](doc/api.md) · [Transports](doc/transports.md) · [Operations](doc/operations.md)
-- Protobuf schema: [proto/c2forge.proto](proto/c2forge.proto)
+- [Architecture](doc/architecture.md)
+- [Protocol](doc/protocol.md)
+- [REST API](doc/api.md)
+- [Transports](doc/transports.md)
+- [Operations](doc/operations.md)
+- [Protobuf schema](proto/c2forge.proto)
 
 ## Development
 
+Build and test:
+
 ```bash
-go build ./... && go test ./... -race -cover
+go build ./...
+go test ./... -race -cover
+```
+
+Run with Docker:
+
+```bash
 docker-compose up --build
 ```
 
-See [doc/operations.md](doc/operations.md) for tests, metrics and Docker.
+See [doc/operations.md](doc/operations.md) for additional information about testing, metrics and Docker.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
