@@ -9,10 +9,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/c2forge/c2forge/internal/server"
-	"github.com/c2forge/c2forge/internal/storage"
-	"github.com/c2forge/c2forge/pkg/config"
-	"github.com/c2forge/c2forge/pkg/logging"
+	"github.com/badie16/c2forge/internal/server"
+	"github.com/badie16/c2forge/internal/storage"
+	"github.com/badie16/c2forge/pkg/config"
+	"github.com/badie16/c2forge/pkg/logging"
 )
 
 func main() {

@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/c2forge/c2forge/internal/protocol"
-	"github.com/c2forge/c2forge/internal/storage"
-	"github.com/c2forge/c2forge/pkg/config"
+	"github.com/badie16/c2forge/internal/protocol"
+	"github.com/badie16/c2forge/internal/storage"
+	"github.com/badie16/c2forge/pkg/config"
 )
 
 func testConfig() *config.Config {

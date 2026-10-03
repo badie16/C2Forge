@@ -1,4 +1,4 @@
-module github.com/c2forge/c2forge
+module github.com/badie16/c2forge
 
 go 1.22
 

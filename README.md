@@ -1,6 +1,6 @@
 # C2Forge
 
-[![CI](https://img.shields.io/github/actions/workflow/status/c2forge/c2forge/ci.yml?branch=main&label=CI&logo=github)](.github/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/badie16/c2forge/ci.yml?branch=main&label=CI&logo=github)](.github/workflows/ci.yml)
 [![Go](https://img.shields.io/badge/Go-1.22+-00ADD8?logo=go)](go.mod)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Protocol](https://img.shields.io/badge/Protocol-v1%20JSON%2FProtobuf-blue)](doc/protocol.md)
