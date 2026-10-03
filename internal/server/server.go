@@ -29,7 +29,7 @@ type Server struct {
 	mu        sync.RWMutex
 }
 
-// rateLimiter est un limiteur par IP a fenetre fixe (stdlib uniquement).
+// rateLimiter is a fixed-window per-IP limiter (stdlib only).
 type rateLimiter struct {
 	perMinute int
 	mu        sync.Mutex
@@ -52,7 +52,7 @@ func (l *rateLimiter) allow(ip string) bool {
 	now := time.Now()
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	// Purge opportuniste pour borner la memoire.
+	// Opportunistic purge to bound memory.
 	if len(l.buckets) > 10000 {
 		for k, b := range l.buckets {
 			if now.After(b.reset) {
@@ -98,7 +98,7 @@ func New(cfg *config.Config, log *slog.Logger, store *storage.Store) *Server {
 	}
 }
 
-// routes construit le mux partage entre Run et les tests.
+// routes builds the mux shared by Run and tests.
 func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/v1/agents", s.handleAgents)
@@ -280,7 +280,7 @@ func (s *Server) handleWSAgent(conn *websocket.Conn) {
 	}
 }
 
-// ackToAgent retrouve la session et confirme la reception.
+// ackToAgent looks up the session and confirms receipt.
 func (s *Server) ackToAgent(agentID, messageID string) {
 	s.mu.RLock()
 	session, ok := s.agents[agentID]
@@ -463,7 +463,7 @@ func (s *Server) updateOnlineGauge() {
 	metrics.AgentsOnline.Set(float64(n))
 }
 
-// sendAck confirme la reception d'un message agent (non-bloquant).
+// sendAck confirms receipt of an agent message (non-blocking).
 func (s *Server) sendAck(session *AgentSession, messageID string) {
 	payload, _ := json.Marshal(protocol.AckPayload{MessageID: messageID, Status: "ok"})
 	ack := protocol.New(protocol.TypeAck, session.ID)
