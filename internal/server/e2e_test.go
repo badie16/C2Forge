@@ -17,7 +17,7 @@ import (
 	"github.com/badie16/c2forge/pkg/config"
 )
 
-// startTestServer demarre le controller sur un port aleatoire (sans TLS).
+// startTestServer runs the controller on a random port (no TLS).
 func startTestServer(t *testing.T) (*Server, *httptest.Server) {
 	t.Helper()
 	cfg := &config.Config{
@@ -49,7 +49,7 @@ func wsURL(t *testing.T, ts *httptest.Server) string {
 func TestE2EAgentLifecycle(t *testing.T) {
 	_, ts := startTestServer(t)
 
-	// 1. Connexion WS avec auth.
+	// 1. WS connect with auth.
 	header := http.Header{}
 	header.Set("Authorization", "Bearer e2e-token")
 	conn, _, err := websocket.DefaultDialer.Dial(wsURL(t, ts), header)
@@ -78,7 +78,7 @@ func TestE2EAgentLifecycle(t *testing.T) {
 		t.Fatalf("expected register_ack, got %+v err=%v", ackMsg, err)
 	}
 
-	// 3. Assignation via REST.
+	// 3. Assign via REST.
 	taskBody, _ := json.Marshal(map[string]any{
 		"agent_id": "e2e-agent-1",
 		"command":  "health_check",
@@ -98,7 +98,7 @@ func TestE2EAgentLifecycle(t *testing.T) {
 		t.Fatal("empty task_id")
 	}
 
-	// 4. Reception du task_assign sur le WS.
+	// 4. Receive task_assign on the WS.
 	conn.SetReadDeadline(time.Now().Add(5 * time.Second))
 	_, taskData, err := conn.ReadMessage()
 	if err != nil {
@@ -109,7 +109,7 @@ func TestE2EAgentLifecycle(t *testing.T) {
 		t.Fatalf("expected task_assign %s, got %+v err=%v", taskID, taskMsg, err)
 	}
 
-	// 5. Envoi du resultat -> ACK generique attendu.
+	// 5. Send result -> generic ACK expected.
 	resultPayload, _ := json.Marshal(protocol.TaskResultPayload{
 		TaskID: taskID, AgentID: "e2e-agent-1", Success: true,
 		Output: "healthy", Duration: 3, Timestamp: time.Now().UTC().Format(time.RFC3339),
@@ -136,7 +136,7 @@ func TestE2EAgentLifecycle(t *testing.T) {
 		t.Errorf("ack message_id = %q, want %q", ackPayload.MessageID, resMsg.ID)
 	}
 
-	// 6. Verification REST : resultats, taches, agents (IP capturee).
+	// 6. REST check: results, tasks, agents (IP captured).
 	deadline := time.Now().Add(5 * time.Second)
 	for {
 		r := tsGet(t, ts.URL+"/api/v1/results")
