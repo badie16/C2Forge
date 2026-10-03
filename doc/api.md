@@ -1,23 +1,23 @@
-# API REST C2Forge
+# C2Forge REST API
 
-Base : `https://<host>:<port>` (TLS auto-signé en dev → `curl -k`).
+Base: `https://<host>:<port>` (self-signed TLS in dev → `curl -k`).
 
 ## Endpoints
 
-| Méthode | Endpoint | Description |
+| Method | Endpoint | Description |
 |---|---|---|
 | `GET` | `/health` | `{"status":"ok"}` |
-| `GET` | `/api/v1/agents` | Agents connus (id, hostname, os, arch, version, ip, online, last_seen) |
-| `GET`/`POST` | `/api/v1/tasks` | Historique / assigner une tâche (202 + `{"task_id":...}`) |
-| `GET` | `/api/v1/results` | Résultats (task_id, agent_id, success, output, duration_ms) |
-| `GET` | `/api/v1/dashboard` | Dashboard web (auto-refresh 5 s) |
-| `GET` | `/metrics` | Métriques Prometheus (si `metrics_enabled: true`) |
-| `WS` | `/ws` | Canal agent (header `Authorization: Bearer <token>` requis) |
+| `GET` | `/api/v1/agents` | Known agents (id, hostname, os, arch, version, ip, online, last_seen) |
+| `GET`/`POST` | `/api/v1/tasks` | History / assign a task (202 + `{"task_id":...}`) |
+| `GET` | `/api/v1/results` | Results (task_id, agent_id, success, output, duration_ms) |
+| `GET` | `/api/v1/dashboard` | Web dashboard (5 s auto-refresh) |
+| `GET` | `/metrics` | Prometheus metrics (if `metrics_enabled: true`) |
+| `WS` | `/ws` | Agent channel (`Authorization: Bearer <token>` header required) |
 
-Le rate-limit (`rate_limit_per_minute`, par IP) répond `429 rate limit exceeded`.
-`POST /tasks` vers un agent inconnu/hors-ligne répond `404`.
+Rate limiting (`rate_limit_per_minute`, per IP) answers `429 rate limit exceeded`.
+`POST /tasks` to an unknown/offline agent answers `404`.
 
-## Exemples
+## Examples
 
 ```bash
 curl -k https://localhost:8443/api/v1/agents
@@ -31,7 +31,7 @@ curl -k https://localhost:8443/api/v1/results
 curl -k https://localhost:8443/metrics
 ```
 
-## Tâches whitelist
+## Whitelisted tasks
 
-`get_system_info`, `get_process_list`, `get_network_info`, `ping` (args `target`, `count`),
-`health_check`. Toute autre commande est rejetée côté agent.
+`get_system_info`, `get_process_list`, `get_network_info`, `ping` (`target`, `count` args),
+`health_check`. Any other command is rejected on the agent side.
