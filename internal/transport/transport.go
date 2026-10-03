@@ -16,7 +16,7 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-// maxFrameSize borne la taille d'une trame (8 Mo).
+// maxFrameSize caps frame size (8 MB).
 const maxFrameSize = 8 << 20
 
 type Transport interface {
@@ -45,8 +45,8 @@ func NewTCPTransport(addr string, tlsConfig *tls.Config) (*TCPTransport, error) 
 	return &TCPTransport{conn: conn, reader: bufio.NewReader(conn)}, nil
 }
 
-// Framing TCP : longueur sur 4 octets big-endian + trame brute.
-// Compatible JSON et protobuf (le binaire peut contenir 0x0A).
+// TCP framing: 4-byte big-endian length + raw frame.
+// Works for JSON and protobuf (binary may contain 0x0A).
 func (t *TCPTransport) Send(ctx context.Context, data []byte) error {
 	if len(data) > maxFrameSize {
 		return fmt.Errorf("tcp send: frame too large (%d bytes)", len(data))
