@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package c2forge.v1;
+
+// Contrat binaire C2Forge (reference).
+// Implementation Go : internal/protocol/codec.go (descripteur construit
+// en code via protodesc, sans protoc). Le champ payload transporte du
+// JSON brut pour une migration incrementale.
+//
+// option go_package = "github.com/c2forge/c2forge/proto/c2forgev1";
+message Envelope {
+  // Version du protocole (actuellement 1).
+  int32 version = 1;
+
+  // Type de message : register, register_ack, heartbeat,
+  // task_assign, task_result, ack, error.
+  string type = 2;
+
+  // Identifiant unique du message.
+  string id = 3;
+
+  // Horodatage RFC3339Nano (UTC).
+  string timestamp = 4;
+
+  // Identifiant de l'agent emetteur.
+  string agent_id = 5;
+
+  // Identifiant de la tache concernee (si applicable).
+  string task_id = 6;
+
+  // Charge utile : JSON brut (ex: TaskAssignPayload).
+  bytes payload = 7;
+}
