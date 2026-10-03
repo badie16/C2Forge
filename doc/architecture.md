@@ -1,4 +1,4 @@
-# Architecture C2Forge
+# C2Forge Architecture
 
 ```
                 +----------------------+
@@ -11,7 +11,7 @@
                 +----------+-----------+
                            |
                     TLS / HTTP / WS
-                    JSON ou Protobuf
+                    JSON or Protobuf
                            |
               +------------+------------+
               |                         |
@@ -24,31 +24,31 @@
         +------------+            +------------+
 ```
 
-## Composants
+## Components
 
-| Package | Rôle |
+| Package | Role |
 |---|---|
-| `cmd/server`, `cmd/agent`, `cmd/bench` | Points d'entrée |
-| `internal/server` | Agent Manager (registre concurrent), task queue, API REST, dashboard, rate-limit, reaper |
-| `internal/agent` | Boucle de vie : dial, register, heartbeat, exécution, reconnect avec backoff exponentiel |
-| `internal/transport` | Interface `Transport` + implémentations TCP (framing longueur), WebSocket (+auth), HTTP |
-| `internal/protocol` | Enveloppe versionnée + codecs JSON / Protobuf + auto-détection |
-| `internal/tasks` | Registre whitelist extensible (`Register`), timeouts par tâche |
-| `internal/storage` | Store en mémoire thread-safe (agents, tâches, résultats) |
-| `internal/metrics` | Compteurs Prometheus (agents, tâches, latences) |
-| `pkg/config` | Configuration YAML validée |
-| `pkg/logging` | Logs structurés `slog` (text ou JSON) |
+| `cmd/server`, `cmd/agent`, `cmd/bench` | Entry points |
+| `internal/server` | Agent manager (concurrent registry), task queue, REST API, dashboard, rate limit, reaper |
+| `internal/agent` | Lifecycle loop: dial, register, heartbeat, execution, reconnect with exponential backoff |
+| `internal/transport` | `Transport` interface + TCP (length framing), WebSocket (+auth), HTTP implementations |
+| `internal/protocol` | Versioned envelope + JSON / Protobuf codecs + auto-detection |
+| `internal/tasks` | Extensible whitelist registry (`Register`), per-task timeouts |
+| `internal/storage` | Thread-safe in-memory store (agents, tasks, results) |
+| `internal/metrics` | Prometheus counters (agents, tasks, latencies) |
+| `pkg/config` | Validated YAML configuration |
+| `pkg/logging` | Structured `slog` logs (text or JSON) |
 
-## Cycle de vie d'une tâche
+## Task lifecycle
 
-1. Opérateur : `POST /api/v1/tasks` → tâche `queued`, `TasksTotal++`
-2. Server → agent : `task_assign` via canal `Send` (ou file `taskQueue`)
-3. Agent : exécution whitelist avec timeout → `task_result`
-4. Server : stockage, `TasksSucceeded/Failed++`, `TaskDuration.Observe`, ACK renvoyé
-5. Opérateur : `GET /api/v1/results`
+1. Operator: `POST /api/v1/tasks` → task `queued`, `TasksTotal++`
+2. Server → agent: `task_assign` via `Send` channel (or `taskQueue`)
+3. Agent: whitelist execution with timeout → `task_result`
+4. Server: storage, `TasksSucceeded/Failed++`, `TaskDuration.Observe`, ACK sent back
+5. Operator: `GET /api/v1/results`
 
-## Concurrence
+## Concurrency
 
-- Registre agents protégé par `sync.RWMutex`, un `chan` d'envoi par session
-- `reaper` : expulse les agents sans heartbeat depuis `heartbeat_ttl_seconds`
-- Rate-limit par IP à fenêtre fixe (429 au-delà de `rate_limit_per_minute`)
+- Agent registry guarded by `sync.RWMutex`, one send `chan` per session
+- `reaper`: evicts agents with no heartbeat for `heartbeat_ttl_seconds`
+- Fixed-window per-IP rate limiting (429 beyond `rate_limit_per_minute`)
