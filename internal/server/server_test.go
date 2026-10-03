@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -70,6 +71,25 @@ func TestHandleHealth(t *testing.T) {
 	if !strings.Contains(w.Body.String(), "ok") {
 		t.Errorf("body = %q, want contains 'ok'", w.Body.String())
 	}
+}
+
+type failingResponseWriter struct{}
+
+func (f *failingResponseWriter) Header() http.Header {
+	return make(http.Header)
+}
+
+func (f *failingResponseWriter) Write([]byte) (int, error) {
+	return 0, errors.New("write failed")
+}
+
+func (f *failingResponseWriter) WriteHeader(int) {}
+
+func TestHandleHealthEncodeError(t *testing.T) {
+	s := New(testConfig(), nil, storage.New())
+	req := httptest.NewRequest(http.MethodGet, "/health", nil)
+
+	s.handleHealth(&failingResponseWriter{}, req)
 }
 
 func TestHandleDashboard(t *testing.T) {
