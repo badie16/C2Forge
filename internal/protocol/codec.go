@@ -14,7 +14,7 @@ import (
 	"google.golang.org/protobuf/types/dynamicpb"
 )
 
-// Encoding est le format de serialisation sur le fil.
+// Encoding is the on-the-wire serialization format.
 type Encoding string
 
 const (
@@ -22,14 +22,14 @@ const (
 	EncodingProtobuf Encoding = "protobuf"
 )
 
-// Codec encode/decode les messages dans un format donne.
+// Codec encodes/decodes messages in a given format.
 type Codec interface {
 	Encode(m *Message) ([]byte, error)
 	Decode(data []byte) (*Message, error)
 	Name() Encoding
 }
 
-// JSONCodec est le codec par defaut (debug, curl-friendly).
+// JSONCodec is the default codec (debug, curl-friendly).
 type JSONCodec struct{}
 
 func (JSONCodec) Name() Encoding { return EncodingJSON }
@@ -49,7 +49,7 @@ func (JSONCodec) Decode(data []byte) (*Message, error) {
 	return &m, nil
 }
 
-// CodecFor retourne le codec demande (defaut: JSON).
+// CodecFor returns the requested codec (default: JSON).
 func CodecFor(enc Encoding) Codec {
 	if enc == EncodingProtobuf {
 		return ProtoCodec{}
@@ -57,12 +57,12 @@ func CodecFor(enc Encoding) Codec {
 	return JSONCodec{}
 }
 
-// EncodeWith encode avec l'encodage demande.
+// EncodeWith encodes with the requested encoding.
 func EncodeWith(m *Message, enc Encoding) ([]byte, error) {
 	return CodecFor(enc).Encode(m)
 }
 
-// DecodeAuto detecte le format (JSON si commence par '{', sinon protobuf).
+// DecodeAuto sniffs the format (JSON if it starts with '{', else protobuf).
 func DecodeAuto(data []byte) (*Message, error) {
 	trimmed := bytes.TrimSpace(data)
 	if len(trimmed) == 0 {
@@ -75,9 +75,9 @@ func DecodeAuto(data []byte) (*Message, error) {
 }
 
 // ---------------------------------------------------------------------------
-// Protobuf : enveloppe binaire. Le payload reste du JSON brut (octets),
-// ce qui permet une migration incrementale JSON -> protobuf.
-// Schema de reference : proto/c2forge.proto
+// Protobuf: binary envelope. The payload stays raw JSON (bytes),
+// allowing incremental JSON -> protobuf migration.
+// Reference schema: proto/c2forge.proto
 //
 //	version   = 1 (int32)
 //	type      = 2 (string)
@@ -139,7 +139,7 @@ func envelopeDescriptor() (protoreflect.MessageDescriptor, error) {
 	return envelopeDesc, envelopeErr
 }
 
-// ProtoCodec implemente Codec en protobuf binaire.
+// ProtoCodec implements Codec as binary protobuf.
 type ProtoCodec struct{}
 
 func (ProtoCodec) Name() Encoding { return EncodingProtobuf }
