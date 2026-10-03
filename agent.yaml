@@ -1,0 +1,28 @@
+role: agent
+server:
+  host: 0.0.0.0
+  port: 8443
+  transport: ws
+  tls_enabled: true
+  tls_cert: certs/server.crt
+  tls_key: certs/server.key
+  heartbeat_ttl_seconds: 60
+  task_queue_size: 1000
+  rate_limit_per_minute: 120
+  metrics_enabled: false
+  metrics_port: 9090
+agent:
+  server_addr: localhost:8443
+  transport: ws
+  encoding: json # json | protobuf
+  heartbeat_every_seconds: 10
+  max_retries: 5
+  initial_backoff_seconds: 1
+  max_backoff_seconds: 60
+  tls_skip_verify: true
+security:
+  auth_token: change-me-in-production
+logging:
+  level: info
+  format: text
+  output: stdout
