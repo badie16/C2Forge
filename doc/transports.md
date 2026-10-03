@@ -1,17 +1,17 @@
-# Transports C2Forge
+# C2Forge Transports
 
-L'interface `transport.Transport` (`Send` / `Receive` / `Close`) rend les
-transports interchangeables via `transport:` dans la config agent.
+The `transport.Transport` interface (`Send` / `Receive` / `Close`) makes
+transports swappable via `transport:` in the agent config.
 
-| Transport | Bidirectionnel | Framing | Auth | Usage |
+| Transport | Bidirectional | Framing | Auth | Use |
 |---|---|---|---|---|
-| `ws` (défaut) | Oui | trames WS binaires | header `Authorization` | Recommandé, testé E2E |
-| `tcp` | Oui | longueur 4 octets big-endian + trame (max 8 Mo) | — | Léger, labo |
-| `http` | Non (envoi seul) | POST JSON `/api/v1/messages` | header `Authorization` | Polling, réseaux contraints |
+| `ws` (default) | Yes | binary WS frames | `Authorization` header | Recommended, E2E-tested |
+| `tcp` | Yes | 4-byte big-endian length + raw frame (max 8 MB) | — | Lightweight, lab use |
+| `http` | No (send only) | JSON POST to `/api/v1/messages` | `Authorization` header | Polling, constrained networks |
 
-Le framing TCP à longueur préfixée (et non délimiteur `\n`) supporte les
-trames protobuf binaires qui peuvent contenir `0x0A`.
+Length-prefixed TCP framing (instead of a `\n` delimiter) supports binary
+protobuf frames, which may contain `0x0A` bytes.
 
-TLS : `tls_enabled` + `tls_cert`/`tls_key` côté server ; l'agent bascule en
-`wss` automatiquement. En dev, `tls_skip_verify: true` accepte le cert
-auto-signé (`scripts/generate-certs.sh`).
+TLS: `tls_enabled` + `tls_cert`/`tls_key` on the server side; the agent
+switches to `wss` automatically. In dev, `tls_skip_verify: true` accepts the
+self-signed certificate (`scripts/generate-certs.sh`).
