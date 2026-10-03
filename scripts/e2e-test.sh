@@ -1,5 +1,5 @@
 #!/bin/bash
-# Test E2E C2Forge : assigne une tache ping a l'agent connecte puis lit le resultat
+# C2Forge E2E test: assign a ping task to the connected agent, then read the result
 set -u
 BASE=https://localhost:8443
 echo "--- agents ---"
@@ -10,7 +10,7 @@ echo "AGENT: $AGENT_ID"
 echo "--- POST task ping ---"
 curl -sk -X POST "$BASE/api/v1/tasks" -H "Content-Type: application/json" -d "{\"agent_id\":\"$AGENT_ID\",\"command\":\"ping\",\"arguments\":{\"target\":\"8.8.8.8\",\"count\":\"2\"}}"
 echo
-echo "--- attente 10s execution agent ---"
+echo "--- waiting 10s for agent execution ---"
 sleep 10
 echo "--- tasks ---"
 curl -sk "$BASE/api/v1/tasks"
