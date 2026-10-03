@@ -1,5 +1,5 @@
 #!/bin/bash
-# Diagnostique agent2 : build + run 8s en avant-plan, capture tout dans /tmp/agent2-err.log
+# Diagnose agent2: build + 8s foreground run, capture all in /tmp/agent2-err.log
 cd /mnt/d/SecPro/C2Forge
 /usr/local/go/bin/go build -o /tmp/c2agent ./cmd/agent && echo BUILD_OK
 ls -la /tmp/c2agent
