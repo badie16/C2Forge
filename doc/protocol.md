@@ -1,6 +1,6 @@
-# Protocole C2Forge (v1)
+# C2Forge Protocol (v1)
 
-## Enveloppe
+## Envelope
 
 ```json
 {
@@ -16,33 +16,33 @@
 
 ## Types
 
-| Type | Sens | Émetteur |
+| Type | Meaning | Sender |
 |---|---|---|
-| `register` | Enregistrement (`RegisterPayload`) | agent → server |
-| `register_ack` | Acceptation | server → agent |
-| `heartbeat` | Vie (`HeartbeatPayload`) | agent → server |
-| `task_assign` | Ordre (`TaskAssignPayload`) | server → agent |
-| `task_result` | Résultat (`TaskResultPayload`) | agent → server |
-| `ack` | Confirmation (`AckPayload{message_id,status}`) | server → agent |
-| `error` | Rejet (`ErrorPayload`) | server → agent |
+| `register` | Registration (`RegisterPayload`) | agent → server |
+| `register_ack` | Acceptance | server → agent |
+| `heartbeat` | Liveness (`HeartbeatPayload`) | agent → server |
+| `task_assign` | Order (`TaskAssignPayload`) | server → agent |
+| `task_result` | Result (`TaskResultPayload`) | agent → server |
+| `ack` | Receipt confirmation (`AckPayload{message_id,status}`) | server → agent |
+| `error` | Rejection (`ErrorPayload`) | server → agent |
 
-Le serveur envoie un `ack` pour chaque `heartbeat` et `task_result` reçu.
+The server sends an `ack` for every `heartbeat` and `task_result` received.
 
-## Encodages
+## Encodings
 
-| Encodage | Config agent (`encoding`) | Usage |
+| Encoding | Agent config (`encoding`) | Use |
 |---|---|---|
-| `json` (défaut) | `encoding: json` | Debug, `curl`, lisible |
-| `protobuf` | `encoding: protobuf` | Binaire compact (~-40 % vs JSON mesuré) |
+| `json` (default) | `encoding: json` | Debugging, `curl`, human-readable |
+| `protobuf` | `encoding: protobuf` | Compact binary (~-40% vs measured JSON) |
 
-Le serveur **auto-détecte** le format (`DecodeAuto` : `{` → JSON, sinon protobuf),
-donc des agents hétérogènes cohabitent. Le payload reste du JSON brut dans
-les deux cas (migration incrémentale). Schéma de référence : `proto/c2forge.proto`.
-Implémentation : `internal/protocol/codec.go` (descripteur construit en code,
-aucun `protoc` requis).
+The server **auto-detects** the format (`DecodeAuto`: `{` → JSON, otherwise
+protobuf), so mixed agents can coexist. The payload stays raw JSON in both
+cases (incremental migration). Reference schema: `proto/c2forge.proto`.
+Implementation: `internal/protocol/codec.go` (descriptor built in code,
+no `protoc` required).
 
 ## Versioning
 
-`version` est vérifié à chaque décodage ; toute version ≠ 1 est rejetée
-avec erreur explicite. Pour une v2 : ajouter le champ, garder le lecteur v1,
-puis basculer l'émetteur.
+`version` is checked on every decode; any version ≠ 1 is rejected with an
+explicit error. For a v2: add the field, keep the v1 reader, then switch
+the sender over.
