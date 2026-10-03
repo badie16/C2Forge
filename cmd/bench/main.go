@@ -1,4 +1,4 @@
-// Command bench mesure la latence et le debit du cycle task -> resultat C2Forge.
+// Command bench measures latency and throughput of the C2Forge task -> result cycle.
 //
 // Usage:
 //
@@ -45,11 +45,11 @@ func main() {
 	client := &http.Client{
 		Timeout: 30 * time.Second,
 		Transport: &http.Transport{
-			TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, // bench local uniquement
+			TLSClientConfig: &tls.Config{InsecureSkipVerify: true}, // local bench only
 		},
 	}
 
-	// Phase 1 : dispatch concurrent, mesure latence d'envoi.
+	// Phase 1: concurrent dispatch, measures send latency.
 	type dispatch struct {
 		taskID  string
 		latency time.Duration
@@ -107,7 +107,7 @@ func main() {
 		latences = append(latences, d.latency)
 	}
 
-	// Phase 2 : poll des resultats jusqu'a completion (timeout 60s).
+	// Phase 2: poll results until completion (60s timeout).
 	want := make(map[string]bool, len(ids))
 	for _, id := range ids {
 		want[id] = true
@@ -153,13 +153,13 @@ func main() {
 		avg /= time.Duration(len(latences))
 	}
 
-	fmt.Printf("dispatch: n=%d ok=%d fail=%d concurrency=%d wall=%s debit=%.1f tasks/s\n",
+	fmt.Printf("dispatch: n=%d ok=%d fail=%d concurrency=%d wall=%s throughput=%.1f tasks/s\n",
 		*n, len(ids), fail, *c, dispatchWall, float64(len(ids))/dispatchWall.Seconds())
-	fmt.Printf("latence dispatch: avg=%s p50=%s p99=%s\n", avg, p50, p99)
-	fmt.Printf("e2e: completed=%d/%d wall_total=%s exec_moyenne_agent=%s\n",
+	fmt.Printf("dispatch latency: avg=%s p50=%s p99=%s\n", avg, p50, p99)
+	fmt.Printf("e2e: completed=%d/%d wall_total=%s avg_agent_exec=%s\n",
 		completed, len(ids), totalWall, avgDur(e2e, completed))
 	if len(want) > 0 {
-		fmt.Printf("WARN: %d taches sans resultat (timeout)\n", len(want))
+		fmt.Printf("WARN: %d tasks without result (timeout)\n", len(want))
 		os.Exit(1)
 	}
 }
