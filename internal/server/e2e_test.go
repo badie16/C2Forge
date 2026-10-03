@@ -68,7 +68,9 @@ func TestE2EAgentLifecycle(t *testing.T) {
 	if err := conn.WriteMessage(websocket.BinaryMessage, data); err != nil {
 		t.Fatalf("register send: %v", err)
 	}
-	conn.SetReadDeadline(time.Now().Add(5 * time.Second))
+	if err := conn.SetReadDeadline(time.Now().Add(5 * time.Second)); err != nil {
+		t.Fatalf("set deadline: %v", err)
+	}
 	_, ackData, err := conn.ReadMessage()
 	if err != nil {
 		t.Fatalf("register ack read: %v", err)
@@ -88,7 +90,10 @@ func TestE2EAgentLifecycle(t *testing.T) {
 		t.Fatalf("post task: %v", err)
 	}
 	var created map[string]string
-	json.NewDecoder(resp.Body).Decode(&created)
+	if err := json.NewDecoder(resp.Body).Decode(&created); err != nil {
+		resp.Body.Close()
+		t.Fatalf("decode task response: %v", err)
+	}
 	resp.Body.Close()
 	if resp.StatusCode != http.StatusAccepted {
 		t.Fatalf("post task status = %d", resp.StatusCode)
@@ -99,7 +104,9 @@ func TestE2EAgentLifecycle(t *testing.T) {
 	}
 
 	// 4. Receive task_assign on the WS.
-	conn.SetReadDeadline(time.Now().Add(5 * time.Second))
+	if err := conn.SetReadDeadline(time.Now().Add(5 * time.Second)); err != nil {
+		t.Fatalf("set deadline: %v", err)
+	}
 	_, taskData, err := conn.ReadMessage()
 	if err != nil {
 		t.Fatalf("task_assign read: %v", err)
@@ -121,7 +128,9 @@ func TestE2EAgentLifecycle(t *testing.T) {
 	if err := conn.WriteMessage(websocket.BinaryMessage, resData); err != nil {
 		t.Fatalf("result send: %v", err)
 	}
-	conn.SetReadDeadline(time.Now().Add(5 * time.Second))
+	if err := conn.SetReadDeadline(time.Now().Add(5 * time.Second)); err != nil {
+		t.Fatalf("set deadline: %v", err)
+	}
 	_, ackData2, err := conn.ReadMessage()
 	if err != nil {
 		t.Fatalf("ack read: %v", err)
@@ -131,7 +140,9 @@ func TestE2EAgentLifecycle(t *testing.T) {
 		t.Fatalf("expected ack, got %+v err=%v", ack2, err)
 	}
 	var ackPayload protocol.AckPayload
-	json.Unmarshal(ack2.Payload, &ackPayload)
+	if err := json.Unmarshal(ack2.Payload, &ackPayload); err != nil {
+		t.Fatalf("decode ack payload: %v", err)
+	}
 	if ackPayload.MessageID != resMsg.ID {
 		t.Errorf("ack message_id = %q, want %q", ackPayload.MessageID, resMsg.ID)
 	}
@@ -141,7 +152,10 @@ func TestE2EAgentLifecycle(t *testing.T) {
 	for {
 		r := tsGet(t, ts.URL+"/api/v1/results")
 		var results []map[string]any
-		json.Unmarshal(r, &results)
+		if err := json.Unmarshal(r, &results); err != nil {
+			time.Sleep(100 * time.Millisecond)
+			continue
+		}
 		found := false
 		for _, x := range results {
 			if x["task_id"] == taskID && x["success"] == true {
@@ -159,7 +173,9 @@ func TestE2EAgentLifecycle(t *testing.T) {
 
 	agentsRaw := tsGet(t, ts.URL+"/api/v1/agents")
 	var agents []map[string]any
-	json.Unmarshal(agentsRaw, &agents)
+	if err := json.Unmarshal(agentsRaw, &agents); err != nil {
+		t.Fatalf("decode agents: %v", err)
+	}
 	if len(agents) != 1 {
 		t.Fatalf("agents = %s", agentsRaw)
 	}
@@ -228,12 +244,14 @@ func TestE2EProtobufAgent(t *testing.T) {
 	if err := conn.WriteMessage(websocket.BinaryMessage, data); err != nil {
 		t.Fatalf("register send: %v", err)
 	}
-	conn.SetReadDeadline(time.Now().Add(5 * time.Second))
+	if err := conn.SetReadDeadline(time.Now().Add(5 * time.Second)); err != nil {
+		t.Fatalf("set deadline: %v", err)
+	}
 	_, ackData, err := conn.ReadMessage()
 	if err != nil {
 		t.Fatalf("register ack read: %v", err)
 	}
-	// Le serveur repond en JSON mais DecodeAuto gere les deux.
+	// The server answers in JSON but DecodeAuto handles both.
 	ackMsg, err := protocol.DecodeAuto(ackData)
 	if err != nil || ackMsg.Type != protocol.TypeRegisterAck {
 		t.Fatalf("expected register_ack, got %+v err=%v", ackMsg, err)
@@ -253,7 +271,9 @@ func tsGet(t *testing.T, url string) []byte {
 	}
 	defer resp.Body.Close()
 	var buf bytes.Buffer
-	buf.ReadFrom(resp.Body)
+	if _, err := buf.ReadFrom(resp.Body); err != nil {
+		t.Fatalf("GET %s read: %v", url, err)
+	}
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("GET %s status = %d", url, resp.StatusCode)
 	}

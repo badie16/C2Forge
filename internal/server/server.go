@@ -156,14 +156,18 @@ func (s *Server) handleAgents(w http.ResponseWriter, r *http.Request) {
 		list = append(list, a)
 	}
 	s.mu.RUnlock()
-	json.NewEncoder(w).Encode(list)
+	if err := json.NewEncoder(w).Encode(list); err != nil {
+		s.log.Warn("encode agents response", "error", err)
+	}
 }
 
 func (s *Server) handleTasks(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
 		tasks := s.storage.GetTasks()
-		json.NewEncoder(w).Encode(tasks)
+		if err := json.NewEncoder(w).Encode(tasks); err != nil {
+			s.log.Warn("encode tasks response", "error", err)
+		}
 	case http.MethodPost:
 		var req struct {
 			AgentID   string            `json:"agent_id"`
@@ -206,7 +210,9 @@ func (s *Server) handleTasks(w http.ResponseWriter, r *http.Request) {
 				CreatedAt: time.Now(),
 			})
 			w.WriteHeader(http.StatusAccepted)
-			json.NewEncoder(w).Encode(map[string]string{"task_id": taskID})
+			if err := json.NewEncoder(w).Encode(map[string]string{"task_id": taskID}); err != nil {
+				s.log.Warn("encode task response", "error", err)
+			}
 		default:
 			http.Error(w, "agent send buffer full", http.StatusServiceUnavailable)
 		}
@@ -217,12 +223,16 @@ func (s *Server) handleTasks(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) handleResults(w http.ResponseWriter, r *http.Request) {
 	results := s.storage.GetResults()
-	json.NewEncoder(w).Encode(results)
+	if err := json.NewEncoder(w).Encode(results); err != nil {
+		s.log.Warn("encode results response", "error", err)
+	}
 }
 
 func (s *Server) handleDashboard(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html")
-	w.Write([]byte(dashboardHTML))
+	if _, err := w.Write([]byte(dashboardHTML)); err != nil {
+		s.log.Warn("write dashboard", "error", err)
+	}
 }
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
@@ -292,7 +302,10 @@ func (s *Server) ackToAgent(agentID, messageID string) {
 
 func (s *Server) handleRegister(conn *websocket.Conn, msg *protocol.Message, ip string) string {
 	var p protocol.RegisterPayload
-	json.Unmarshal(msg.Payload, &p)
+	if err := json.Unmarshal(msg.Payload, &p); err != nil {
+		s.log.Warn("invalid register payload", "error", err)
+		return ""
+	}
 
 	session := &AgentSession{
 		ID:       msg.AgentID,
@@ -327,7 +340,10 @@ func (s *Server) handleRegister(conn *websocket.Conn, msg *protocol.Message, ip 
 
 	ack := protocol.New(protocol.TypeRegisterAck, msg.AgentID)
 	data, _ := ack.Encode()
-	conn.WriteMessage(websocket.BinaryMessage, data)
+	if err := conn.WriteMessage(websocket.BinaryMessage, data); err != nil {
+		s.log.Warn("register ack send failed", "error", err)
+		return ""
+	}
 
 	go s.pumpAgent(conn, session)
 	return msg.AgentID
@@ -354,7 +370,10 @@ func (s *Server) handleHeartbeat(msg *protocol.Message) {
 
 func (s *Server) handleTaskResult(msg *protocol.Message) {
 	var result protocol.TaskResultPayload
-	json.Unmarshal(msg.Payload, &result)
+	if err := json.Unmarshal(msg.Payload, &result); err != nil {
+		s.log.Warn("invalid task result payload", "error", err)
+		return
+	}
 	s.storage.AddResult(storage.Result{
 		TaskID:   result.TaskID,
 		AgentID:  result.AgentID,
